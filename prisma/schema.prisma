@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// model User {
+//   userId              String           @id @default(cuid(2))
+//   userMail            String
+//   userPassword        String
+//   userOrganizedEvents EventOrganizer[]
+//   userProjects        Project[]
+// }
+
+// model EventOrganizer {
+//   eventId     String
+//   userId      String
+//   linkedEvent Event  @relation(fields: [eventId], references: [eventId], onDelete: Cascade, onUpdate: Cascade)
+//   linkedUser  User   @relation(fields: [userId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
+
+//   @@id([eventId, userId])
+// }
+
+model Event {
+  eventId               String   @id @default(cuid(2))
+  eventName             String
+  eventDescription      String?
+  eventVisibilityPublic Boolean  @default(false)
+  eventStartTimestamp   DateTime
+  eventEndTimestamp     DateTime
+
+  // eventOrganizers EventOrganizer[]
+  eventProjects Project[]
+}
+
+enum VCSProvider {
+  GitHub
+}
+
+model Project {
+  projectId          String      @id @default(cuid(2))
+  projectName        String
+  projectVCSProvider VCSProvider
+  projectVCSId       String
+  projectUserId      String
+  projectEventId     String
+  // projectUser        User        @relation(fields: [projectUserId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
+  projectEvent       Event       @relation(fields: [projectEventId], references: [eventId], onDelete: Cascade, onUpdate: Cascade)
+
+  // projectCommits ProjectCommits[]
+}
+
+// model ProjectCommits {
+//   commitHash      String   @id
+//   commitTimestamp DateTime
+//   projectId       String
+
+//   linkedProject Project @relation(fields: [projectId], references: [projectId], onDelete: Cascade, onUpdate: Cascade)
+// }
