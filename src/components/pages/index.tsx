@@ -49,7 +49,7 @@ export default function HomePage() {
 						iconLeft={<LayoutDashboard className={"m-2 size-8"} />}
 						iconRight={<ChevronRight className={"m-2 size-8"} />}
 						title={"Browse your Events"}
-						description={"Browse events setup that you've setup"}
+						description={"Browse events that you've setup"}
 					/>
 				</div>
 			</div>
