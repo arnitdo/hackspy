@@ -2,12 +2,15 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import type { Event } from "@prisma/client"
+import { ClipboardIcon } from "lucide-react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import type { z } from "zod"
 
 import { createEvent, updateEvent } from "@/actions/events"
 
-import { DateTimePicker } from "@/components/common/date-picker"
+import { DateTimePicker } from "@/components/common/date-time-picker"
 import Loading from "@/components/common/loading"
 import { Button } from "@/components/ui/button"
 import {
@@ -30,6 +33,7 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 
 import { useAsyncActionLoading } from "@/util/hooks/use-action-loading"
+import { useEventEditAccess } from "@/util/hooks/use-edit-access"
 import { EventSchema } from "@/util/schemas/new-event"
 
 type EventFormProps = {
@@ -58,155 +62,209 @@ export default function EventForm(props: EventFormProps) {
 				},
 	})
 
+	const router = useRouter()
+
 	const { callAction, isLoading } = useAsyncActionLoading({
-		actionFn: eventData ? createEvent : updateEvent,
+		actionFn: eventData ? updateEvent : createEvent,
 	})
 
-	const onSubmit = async (eventData: z.infer<typeof EventSchema>) => {
-		await callAction({
-			...eventData,
-			eventId: eventData.eventId!,
-			eventDescription: eventData.eventDescription ?? null,
-			eventVisibilityPublic: eventData.eventVisibilityPublic === "true",
+	const { addAllowedEvent } = useEventEditAccess()
+
+	const onSubmit = async (formEventData: z.infer<typeof EventSchema>) => {
+		const eventResp = await callAction({
+			...formEventData,
+			eventId: formEventData.eventId!,
+			eventDescription: formEventData.eventDescription ?? null,
+			eventVisibilityPublic:
+				formEventData.eventVisibilityPublic === "true",
 		})
+
+		if (eventResp) {
+			const { eventId } = eventResp
+			addAllowedEvent(eventId)
+			setTimeout(() => {
+				router.push(`/events/${eventId}`)
+			}, 1000)
+		}
 	}
 
 	return (
 		<form
-			className={"flex flex-col gap-4"}
 			onSubmit={eventForm.handleSubmit(onSubmit)}
+			className={"flex flex-col gap-4"}
 		>
 			<Form {...eventForm}>
-				<div className={"flex flex-row gap-4"}>
-					<div className={"flex flex-col"}>
+				<div className={"grid grid-cols-2 gap-4"}>
+					{eventData ? (
 						<FormField
 							control={eventForm.control}
-							name={"eventName"}
+							name={"eventId"}
 							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Name</FormLabel>
+								<FormItem className={"col-span-2"}>
+									<FormLabel>Event Code</FormLabel>
 									<FormControl>
-										<Input {...field} className={"w-96"} />
+										<div className={"flex flex-row"}>
+											<Input
+												{...field}
+												disabled
+												className={"rounded-r-none"}
+											/>
+											<Button
+												type={"button"}
+												variant={"secondary"}
+												className={"rounded-l-none"}
+												onClick={() => {
+													navigator.clipboard.writeText(
+														eventData.eventId,
+													)
+												}}
+											>
+												<ClipboardIcon />
+											</Button>
+										</div>
 									</FormControl>
-									<FormDescription />
+									<FormDescription>
+										Share this event code with participants
+									</FormDescription>
 									<FormMessage />
 								</FormItem>
 							)}
 						/>
-						<FormField
-							control={eventForm.control}
-							name={"eventDescription"}
-							render={({ field }) => (
-								<FormItem
-									className={"flex flex-grow flex-col gap-2"}
-								>
-									<FormLabel>Description</FormLabel>
-									<FormControl>
-										<Textarea
-											{...field}
-											className={"w-96 flex-grow"}
-										/>
-									</FormControl>
-									<FormDescription />
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-					</div>
-					<div className={"flex flex-col"}>
-						<FormField
-							control={eventForm.control}
-							name={"eventVisibilityPublic"}
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Visibility</FormLabel>
-									<FormControl>
-										<Select
-											{...field}
-											value={field.value}
-											onValueChange={(newValue) => {
+					) : null}
+					<FormField
+						control={eventForm.control}
+						name={"eventName"}
+						render={({ field }) => (
+							<FormItem>
+								<FormLabel>Name</FormLabel>
+								<FormControl>
+									<Input {...field} className={"w-96"} />
+								</FormControl>
+								<FormDescription />
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
+					<FormField
+						control={eventForm.control}
+						name={"eventVisibilityPublic"}
+						render={({ field }) => (
+							<FormItem>
+								<FormLabel>Visibility</FormLabel>
+								<FormControl>
+									<Select
+										{...field}
+										value={field.value}
+										onValueChange={(newValue) => {
+											eventForm.setValue(
+												"eventVisibilityPublic",
+												newValue,
+											)
+										}}
+									>
+										<SelectTrigger className={"w-96"}>
+											<SelectValue
+												placeholder={
+													"Select Visibility"
+												}
+											/>
+										</SelectTrigger>
+										<SelectContent>
+											<SelectItem value={"true"}>
+												Public
+											</SelectItem>
+											<SelectItem value={"false"}>
+												Private
+											</SelectItem>
+										</SelectContent>
+									</Select>
+								</FormControl>
+								<FormDescription />
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
+					<FormField
+						control={eventForm.control}
+						name={"eventDescription"}
+						render={({ field }) => (
+							<FormItem className={"row-span-2 flex flex-col"}>
+								<FormLabel>Description</FormLabel>
+								<FormControl>
+									<Textarea
+										{...field}
+										cols={10}
+										style={{ resize: "none" }}
+										className={"w-96 flex-grow"}
+									/>
+								</FormControl>
+								<FormDescription />
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
+					<FormField
+						control={eventForm.control}
+						name={"eventStartTimestamp"}
+						render={({ field }) => (
+							<FormItem>
+								<FormLabel>Starts At</FormLabel>
+								<FormControl>
+									<DateTimePicker
+										value={field.value}
+										onValueChange={(newValue) => {
+											if (newValue) {
 												eventForm.setValue(
-													"eventVisibilityPublic",
+													"eventStartTimestamp",
 													newValue,
 												)
-											}}
-										>
-											<SelectTrigger className={"w-96"}>
-												<SelectValue
-													placeholder={
-														"Select Visibility"
-													}
-												/>
-											</SelectTrigger>
-											<SelectContent>
-												<SelectItem value={"true"}>
-													Public
-												</SelectItem>
-												<SelectItem value={"false"}>
-													Private
-												</SelectItem>
-											</SelectContent>
-										</Select>
-									</FormControl>
-									<FormDescription />
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-						<FormField
-							control={eventForm.control}
-							name={"eventStartTimestamp"}
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Starts At</FormLabel>
-									<FormControl>
-										<DateTimePicker
-											value={field.value}
-											onValueChange={(newValue) => {
-												if (newValue) {
-													eventForm.setValue(
-														"eventStartTimestamp",
-														newValue,
-													)
-												}
-											}}
-										/>
-									</FormControl>
-									<FormDescription />
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-						<FormField
-							control={eventForm.control}
-							name={"eventEndTimestamp"}
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Ends At</FormLabel>
-									<FormControl>
-										<DateTimePicker
-											value={field.value}
-											onValueChange={(newValue) => {
-												if (newValue) {
-													eventForm.setValue(
-														"eventEndTimestamp",
-														newValue,
-													)
-												}
-											}}
-										/>
-									</FormControl>
-									<FormDescription />
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-					</div>
+											}
+										}}
+									/>
+								</FormControl>
+								<FormDescription />
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
+					<FormField
+						control={eventForm.control}
+						name={"eventEndTimestamp"}
+						render={({ field }) => (
+							<FormItem>
+								<FormLabel>Ends At</FormLabel>
+								<FormControl>
+									<DateTimePicker
+										value={field.value}
+										onValueChange={(newValue) => {
+											if (newValue) {
+												eventForm.setValue(
+													"eventEndTimestamp",
+													newValue,
+												)
+											}
+										}}
+									/>
+								</FormControl>
+								<FormDescription />
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
 				</div>
-				<div className={"flex flex-grow flex-row justify-end"}>
+				<div
+					className={
+						"col-span-2 flex flex-grow flex-row justify-end gap-4"
+					}
+				>
+					{eventData ? (
+						<Link href={`/events/${eventData.eventId}/projects`}>
+							<Button type={"button"}>View Projects</Button>
+						</Link>
+					) : null}
 					<Button disabled={isLoading}>
 						<Loading isLoading={isLoading} />{" "}
-						{eventData ? "Create Event" : "Update Event"}
+						{eventData ? "Update Event" : "Create Event"}
 					</Button>
 				</div>
 			</Form>

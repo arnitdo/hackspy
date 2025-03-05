@@ -4,8 +4,9 @@ import type { EventHandler, HTMLAttributeAnchorTarget } from "react"
 
 type ActionCardContentProps = {
 	iconLeft?: React.ReactNode
-	title: string
-	description?: string
+	title: React.ReactNode
+	description?: React.ReactNode
+	children?: React.ReactNode
 	iconRight?: React.ReactNode
 }
 
@@ -21,7 +22,7 @@ type ActionCardButtonProps = ActionCardContentProps & {
 type ActionCardProps = ActionCardHrefProps | ActionCardButtonProps
 
 function ActionCardContent(props: ActionCardContentProps) {
-	const { title, description, iconLeft, iconRight } = props
+	const { title, description, iconLeft, iconRight, children } = props
 	return (
 		<>
 			<div className={"flex flex-row items-center gap-4"}>
@@ -32,7 +33,12 @@ function ActionCardContent(props: ActionCardContentProps) {
 					}
 				>
 					<p className={"font-bold"}>{title}</p>
-					{description && <p>{description}</p>}
+					{typeof description === "string" ? (
+						<p>{description}</p>
+					) : (
+						description
+					)}
+					{children}
 				</div>
 			</div>
 			{iconRight}
@@ -70,7 +76,6 @@ function ActionCardButton(props: ActionCardButtonProps) {
 }
 
 export default function ActionCard(props: ActionCardProps) {
-	const { title, description, iconLeft, iconRight } = props
 	if ("href" in props) {
 		return <ActionCardHref {...props}></ActionCardHref>
 	} else if ("onClick" in props) {

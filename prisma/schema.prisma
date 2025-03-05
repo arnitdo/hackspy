@@ -46,10 +46,11 @@ model Project {
   projectName        String
   projectVCSProvider VCSProvider
   projectVCSId       String
-  projectUserId      String
+  // projectUserId      String
   projectEventId     String
   // projectUser        User        @relation(fields: [projectUserId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
   projectEvent       Event       @relation(fields: [projectEventId], references: [eventId], onDelete: Cascade, onUpdate: Cascade)
+  projectMetadata    Json
 
   // projectCommits ProjectCommits[]
 }

@@ -1,26 +1,37 @@
 "use client"
 
-import type { Event } from "@prisma/client"
+import { Event } from "@prisma/client"
 import { ChevronRight, Flag } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
+
+import { fetchEventsFromIds } from "@/actions/events"
 
 import ActionCard from "@/components/common/action-card"
 
-type EventsPageProps = {
-	events: Event[]
-}
+import { useEventEditAccess } from "@/util/hooks/use-edit-access"
 
-export default function EventsPage(props: EventsPageProps) {
-	const { events } = props
+export default function EventsPage() {
+	const { addAllowedEvent, allowedEvents, isLoading } = useEventEditAccess()
 
-	const [searchQuery, setSearchQuery] = useState("")
+	// const [searchQuery, setSearchQuery] = useState("")
+	const [eventData, setEventData] = useState<Event[]>([])
+
+	const fetchEventData = async () => {
+		const fetchedData = await fetchEventsFromIds(allowedEvents)
+
+		setEventData(fetchedData)
+	}
+
+	useEffect(() => {
+		fetchEventData()
+	}, [allowedEvents])
 
 	return (
 		<div className={"flex h-screen w-screen items-center justify-center"}>
 			<div className={"flex flex-col items-center gap-4"}>
 				<h1 className={"text-5xl"}>Browse Events</h1>
 				<hr className={"w-full"} />
-				{events.map((eventData) => {
+				{eventData.map((eventData) => {
 					const { eventStartTimestamp, eventEndTimestamp } = eventData
 					const startDate = eventStartTimestamp.toLocaleDateString()
 					const endDate = eventEndTimestamp.toLocaleDateString()

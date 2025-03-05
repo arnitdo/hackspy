@@ -2,6 +2,13 @@ import { cn } from "@/lib/utils"
 import type { ComponentProps } from "react"
 
 import { Input } from "@/components/ui/input"
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select"
 
 import { extractDateTimeComponents } from "@/util/datetime"
 
@@ -83,13 +90,11 @@ export function DateTimePicker(props: DateTimePickerProps) {
 					handleNewYYYYMMDD(e.target.value)
 				}}
 			/>
-			<Input
-				type={"number"}
-				className={"w-[8ch]"}
+			<Select
 				value={valueHours}
-				onChange={(e) => {
+				onValueChange={(newValue) => {
 					const newDateTime = generateDateTime({
-						hours: e.target.value.toString().padStart(2, "0"),
+						hours: newValue.padStart(2, "0"),
 					})
 					if (newDateTime.toString() === INVALID_DATE_STRING) {
 						props.onValueChange?.(null)
@@ -97,16 +102,30 @@ export function DateTimePicker(props: DateTimePickerProps) {
 					}
 					props.onValueChange?.(newDateTime)
 				}}
-				min={0}
-				max={23}
-			/>
-			<Input
-				type={"number"}
-				className={"w-[8ch]"}
+			>
+				<SelectTrigger className={""}>
+					<SelectValue />
+				</SelectTrigger>
+				<SelectContent>
+					{Array(24)
+						.fill(undefined)
+						.map((_elem, idx) => {
+							return idx.toString().padStart(2, "0")
+						})
+						.map((hour) => {
+							return (
+								<SelectItem key={hour} value={hour}>
+									{hour}
+								</SelectItem>
+							)
+						})}
+				</SelectContent>
+			</Select>
+			<Select
 				value={valueMinutes}
-				onChange={(e) => {
+				onValueChange={(newValue) => {
 					const newDateTime = generateDateTime({
-						minutes: e.target.value.toString().padStart(2, "0"),
+						minutes: newValue.padStart(2, "0"),
 					})
 					if (newDateTime.toString() === INVALID_DATE_STRING) {
 						props.onValueChange?.(null)
@@ -114,16 +133,30 @@ export function DateTimePicker(props: DateTimePickerProps) {
 					}
 					props.onValueChange?.(newDateTime)
 				}}
-				min={0}
-				max={59}
-			/>
-			<Input
-				type={"number"}
-				className={"w-[8ch]"}
+			>
+				<SelectTrigger className={""}>
+					<SelectValue />
+				</SelectTrigger>
+				<SelectContent>
+					{Array(60)
+						.fill(undefined)
+						.map((_elem, idx) => {
+							return idx.toString().padStart(2, "0")
+						})
+						.map((minute) => {
+							return (
+								<SelectItem key={minute} value={minute}>
+									{minute}
+								</SelectItem>
+							)
+						})}
+				</SelectContent>
+			</Select>
+			<Select
 				value={valueSeconds}
-				onChange={(e) => {
+				onValueChange={(newValue) => {
 					const newDateTime = generateDateTime({
-						seconds: e.target.value.toString().padStart(2, "0"),
+						seconds: newValue.padStart(2, "0"),
 					})
 					if (newDateTime.toString() === INVALID_DATE_STRING) {
 						props.onValueChange?.(null)
@@ -131,9 +164,25 @@ export function DateTimePicker(props: DateTimePickerProps) {
 					}
 					props.onValueChange?.(newDateTime)
 				}}
-				min={0}
-				max={59}
-			/>
+			>
+				<SelectTrigger className={""}>
+					<SelectValue />
+				</SelectTrigger>
+				<SelectContent>
+					{Array(60)
+						.fill(undefined)
+						.map((_elem, idx) => {
+							return idx.toString().padStart(2, "0")
+						})
+						.map((second) => {
+							return (
+								<SelectItem key={second} value={second}>
+									{second}
+								</SelectItem>
+							)
+						})}
+				</SelectContent>
+			</Select>
 		</div>
 	)
 }

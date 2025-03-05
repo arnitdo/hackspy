@@ -1,4 +1,4 @@
-import { ChevronRight, Flag, FolderGit2, List } from "lucide-react"
+import { ChevronRight, Flag, FolderGit2, LayoutDashboard } from "lucide-react"
 
 import ActionCard from "@/components/common/action-card"
 
@@ -46,10 +46,10 @@ export default function HomePage() {
 					</div>
 					<ActionCard
 						href={"/events"}
-						iconLeft={<List className={"m-2 size-8"} />}
+						iconLeft={<LayoutDashboard className={"m-2 size-8"} />}
 						iconRight={<ChevronRight className={"m-2 size-8"} />}
-						title={"Browse Events"}
-						description={"Browse publicly visible events"}
+						title={"Browse your Events"}
+						description={"Browse events setup that you've setup"}
 					/>
 				</div>
 			</div>
