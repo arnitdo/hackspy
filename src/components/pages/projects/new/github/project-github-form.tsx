@@ -69,7 +69,7 @@ export default function ProjectGitHubForm(props: ProjectGitHubFormProps) {
 		projectData: z.infer<typeof ProjectGitHubSchema>,
 	) => {
 		const projectDataWithoutInstallation = { ...projectData }
-		// @ts-ignore
+		// @ts-expect-error installationId is part of projectMetadata
 		delete projectDataWithoutInstallation["projectInstallationId"]
 
 		const actionResp = await callAction({

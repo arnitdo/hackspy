@@ -23,6 +23,7 @@ export function useEventEditAccess() {
 			setAllowedEvents(Array.from(new Set(parsedValue)))
 			setIsLoading(false)
 		} catch (e) {
+			console.error(e)
 			setAllowedEvents([])
 			setIsLoading(false)
 		}

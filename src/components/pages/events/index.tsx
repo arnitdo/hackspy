@@ -11,7 +11,7 @@ import ActionCard from "@/components/common/action-card"
 import { useEventEditAccess } from "@/util/hooks/use-edit-access"
 
 export default function EventsPage() {
-	const { addAllowedEvent, allowedEvents, isLoading } = useEventEditAccess()
+	const { allowedEvents } = useEventEditAccess()
 
 	// const [searchQuery, setSearchQuery] = useState("")
 	const [eventData, setEventData] = useState<Event[]>([])
